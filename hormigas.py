@@ -17,13 +17,16 @@ class ACO_Mochila:
 
     # --- Procedimiento ACO_Meta_heyristic() --- 
     def resolver(self, iteraciones=50, num_hormigas=10):
-        for _ in range(iteraciones):
+        for i in range(iteraciones):
             # Estructura_actividades 
             self.Creacion_hormigas_actividad(num_hormigas) 
             self.Evaporacion_feromona()                  
             self.Acciones_demonio()                       
             # Fin_Estructura_actividades 
-        
+             # El \r vuelve al inicio de la línea, end="" evita el salto de línea
+            print(f"\rPropagando colonia... Iteración {i+1}/{iteraciones} | Mejor Valor: {self.mejor_valor_global}", end="")
+
+        print("\n\nProceso completado.") # Salto de línea final para que no se amontone
         return self.mejor_solucion_global, self.mejor_valor_global
 
     # --- Procedimiento creacion_hormiga_actividad() ----
@@ -53,15 +56,11 @@ class ACO_Mochila:
             # Siguiente_paso = aplicacion_politica_decision_hormigas() 
             seleccionado = self.aplicacion_politica_decision_hormigas(validos)
             
-            # Mover_siguiente_estado() [cite: 24]
+            # Mover_siguiente_estado()
             solucion[seleccionado] = 1
             peso_actual += self.pesos[seleccionado]
             candidatos.remove(seleccionado)
 
-        # Si (retraso_actualizacion_pheromona) 
-        self.Evaluar_solucion(solucion) # 
-        # Nota: El deposito se maneja en Acciones_demonio para ser elitista.
-        
         # Muerte(); //echarle awa a la colmena 
         return solucion
 
@@ -98,16 +97,42 @@ class ACO_Mochila:
                 if self.mejor_solucion_global[i] == 1:
                     self.feromonas[i] += self.q * (self.mejor_valor_global / 100)
 
-    def Evaluar_solucion(self, solucion): 
-        valor = sum(solucion[i] * self.valores[i] for i in range(self.n))
-        return valor
+def leer_instancia_txt(nombre_archivo):
+    """formato"""
+    with open(nombre_archivo, 'r') as f:
+        lineas = [l.strip() for l in f.readlines() if l.strip()]
 
-# --- Ejecución ---
-pesos_ej = [10, 20, 30, 40, 50, 60, 7, 8, 9, 11, 12, 13, 14, 15, 16]
-valores_ej = [60, 100, 120, 150, 180, 200, 100, 120, 110, 125, 150, 155, 160, 165, 170]
-capacidad_m = 100
+    capacidad = int(lineas[0])
+    #valor optimo (el mas importante de todo el algoritmo)
+    valor_optimo_ref = int(lineas[1])
 
-instancia = ACO_Mochila(pesos_ej, valores_ej, capacidad_m)
-mejor_s, mejor_v = instancia.resolver()
+    #se limpian los valores
+    pesos = [int(x) for x in lineas [2].replace(',',' ').split()]
+    valores = [int(x) for x in lineas[3].replace(',',' ').split()]
+    return capacidad, pesos, valores, valor_optimo_ref
 
-print(f"Mejor valor encontrado: {mejor_v}")
+if __name__ == "__main__":
+    archivo = "k10.txt"
+        
+    try:
+        cap_max, p, v, opt = leer_instancia_txt(archivo)
+
+        inicio = time.time()
+
+        #inicializar y solucion
+        colonia = ACO_Mochila(p, v, cap_max)
+        sol_final, val_final = colonia.resolver(iteraciones = 100, num_hormigas = 20 )
+
+        fin = time.time()
+        tiempo_total = fin - inicio
+
+
+        print(f"Resultado para {archivo}:")
+        print(f"valor obtenido: {val_final}")
+        print(f"valor optimo referencia: {opt}")
+        print(f"diferencia {opt - val_final}")
+        print(f"tiempo de ejecucion: {tiempo_total:.2f} segundos")
+
+
+    except FileNotFoundError:
+        print(f"no se encontro este archivo {archivo}")
