@@ -15,42 +15,42 @@ class ACO_Mochila:
         self.mejor_solucion_global = None
         self.mejor_valor_global = 0
 
-    # --- Procedimiento ACO_Meta_heyristic() --- [cite: 1]
+    # --- Procedimiento ACO_Meta_heyristic() --- 
     def resolver(self, iteraciones=50, num_hormigas=10):
         for _ in range(iteraciones):
-            # Estructura_actividades [cite: 2]
-            self.Creacion_hormigas_actividad(num_hormigas) # [cite: 3]
-            self.Evaporacion_feromona()                   # [cite: 4]
-            self.Acciones_demonio()                       # 
-            # Fin_Estructura_actividades [cite: 6]
+            # Estructura_actividades 
+            self.Creacion_hormigas_actividad(num_hormigas) 
+            self.Evaporacion_feromona()                  
+            self.Acciones_demonio()                       
+            # Fin_Estructura_actividades 
         
         return self.mejor_solucion_global, self.mejor_valor_global
 
-    # --- Procedimiento creacion_hormiga_actividad() --- [cite: 10]
+    # --- Procedimiento creacion_hormiga_actividad() ----
     def Creacion_hormigas_actividad(self, num_hormigas):
         self.soluciones_iteracion = []
-        for _ in range(num_hormigas): # Mientras (solucion_disponible) [cite: 11]
-            # Estructura_creacion_nueva_hormiga() [cite: 12]
-            solucion = self.Nueva_actividad_hormiga() # [cite: 13]
+        for _ in range(num_hormigas): # Mientras (solucion_disponible) 
+            # Estructura_creacion_nueva_hormiga() 
+            solucion = self.Nueva_actividad_hormiga() 
             self.soluciones_iteracion.append(solucion)
 
-    # --- Procedimiento Nueva_actividad_hormiga() --- [cite: 17]
+    # --- Procedimiento Nueva_actividad_hormiga() 
     def Nueva_actividad_hormiga(self):
-        # Inicializar_hormiga() y actualizar_memoria_hormiga() [cite: 18, 19]
+        # Inicializar_hormiga() y actualizar_memoria_hormiga()
         solucion = [0] * self.n
         peso_actual = 0
         candidatos = list(range(self.n))
 
-        # Mientras (estado_actual != etiqueta_estado) [cite: 20]
+        # Mientras (estado_actual != etiqueta_estado) 
         # En la mochila, el estado final es cuando ya no caben objetos.
         while True:
-            # P = calculo_transicion_probabilidad() [cite: 22]
+            # P = calculo_transicion_probabilidad() 
             validos = [i for i in candidatos if peso_actual + self.pesos[i] <= self.capacidad]
             
-            if not validos: # condicion_problema [cite: 22]
+            if not validos: # condicion_problema 
                 break
 
-            # Siguiente_paso = aplicacion_politica_decision_hormigas() [cite: 23]
+            # Siguiente_paso = aplicacion_politica_decision_hormigas() 
             seleccionado = self.aplicacion_politica_decision_hormigas(validos)
             
             # Mover_siguiente_estado() [cite: 24]
@@ -58,11 +58,11 @@ class ACO_Mochila:
             peso_actual += self.pesos[seleccionado]
             candidatos.remove(seleccionado)
 
-        # Si (retraso_actualizacion_pheromona) [cite: 31]
-        self.Evaluar_solucion(solucion) # [cite: 32]
+        # Si (retraso_actualizacion_pheromona) 
+        self.Evaluar_solucion(solucion) # 
         # Nota: El deposito se maneja en Acciones_demonio para ser elitista.
         
-        # Muerte(); //echarle awa a la colmena [cite: 36]
+        # Muerte(); //echarle awa a la colmena 
         return solucion
 
     def aplicacion_politica_decision_hormigas(self, validos):
@@ -79,11 +79,11 @@ class ACO_Mochila:
         probs = [a / suma for a in atractivos]
         return random.choices(validos, weights=probs, k=1)[0]
 
-    def Evaporacion_feromona(self): # [cite: 4]
+    def Evaporacion_feromona(self): 
         for i in range(self.n):
             self.feromonas[i] *= (1 - self.Rho)
 
-    def Acciones_demonio(self): # 
+    def Acciones_demonio(self): 
         # Buscamos la mejor de la iteración para actualizar la global
         for sol in self.soluciones_iteracion:
             valor_actual = sum(sol[i] * self.valores[i] for i in range(self.n))
@@ -91,14 +91,14 @@ class ACO_Mochila:
                 self.mejor_valor_global = valor_actual
                 self.mejor_solucion_global = sol
         
-        # Depositar_pheromona_visitados() [cite: 33]
+        # Depositar_pheromona_visitados() 
         # Solo reforzamos los componentes de la mejor solución global (Elitismo)
         if self.mejor_solucion_global:
             for i in range(self.n):
                 if self.mejor_solucion_global[i] == 1:
                     self.feromonas[i] += self.q * (self.mejor_valor_global / 100)
 
-    def Evaluar_solucion(self, solucion): # [cite: 32]
+    def Evaluar_solucion(self, solucion): 
         valor = sum(solucion[i] * self.valores[i] for i in range(self.n))
         return valor
 
